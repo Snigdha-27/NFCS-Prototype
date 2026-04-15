@@ -1,0 +1,498 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent}
+.stage{display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;gap:32px;flex-wrap:wrap}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em}
+.phone{width:280px;min-height:560px;background:#0A1628;border-radius:36px;border:6px solid #1a2a3a;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status-bar{height:28px;background:#0A1628;display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0}
+.status-time{font-size:11px;font-weight:500;color:rgba(255,255,255,0.85)}
+.status-icons{display:flex;gap:4px;align-items:center}
+.sig{display:flex;gap:1px;align-items:flex-end;height:10px}
+.sig-bar{width:3px;background:rgba(255,255,255,0.7);border-radius:1px}
+.bat{width:18px;height:9px;border:1.5px solid rgba(255,255,255,0.7);border-radius:2px;position:relative}
+.bat::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2px;height:5px;background:rgba(255,255,255,0.7);border-radius:1px}
+.bat-fill{width:65%;height:100%;background:rgba(255,255,255,0.7);border-radius:1px}
+.screen{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.screen-content{flex:1;overflow:hidden}
+
+.nav-dots{display:flex;justify-content:center;gap:6px;padding:8px 0;background:#0A1628;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);transition:all .25s;cursor:pointer}
+.dot.active{background:#00C2CB;width:18px;border-radius:3px}
+
+.flow{display:none;flex-direction:column;height:100%}
+.flow.show{display:flex}
+
+.s-splash{background:#0A1628;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px}
+.logo-ring{width:72px;height:72px;border-radius:50%;background:#0D9488;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.logo-inner{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center}
+.shield-path{width:24px;height:24px}
+.splash-brand{font-size:22px;font-weight:500;color:#fff;margin-bottom:4px}
+.splash-sub{font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:32px;text-align:center}
+.splash-badge{background:rgba(0,194,203,0.15);border:0.5px solid rgba(0,194,203,0.4);border-radius:8px;padding:10px 14px;margin-bottom:24px;width:100%}
+.splash-badge-title{font-size:10px;color:#00C2CB;font-weight:500;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.splash-badge-text{font-size:11px;color:rgba(255,255,255,0.7);line-height:1.5}
+.splash-app{display:flex;align-items:center;gap:10px;background:#132035;border-radius:10px;padding:10px 12px;width:100%;margin-bottom:20px}
+.app-icon{width:36px;height:36px;border-radius:10px;background:#F59E0B;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#412402;flex-shrink:0}
+.app-info-name{font-size:13px;font-weight:500;color:#fff}
+.app-info-sub{font-size:10px;color:rgba(255,255,255,0.45)}
+.cta-btn{width:100%;padding:13px;background:#00C2CB;border:none;border-radius:12px;font-size:14px;font-weight:500;color:#04342C;cursor:pointer;transition:opacity .15s}
+.cta-btn:hover{opacity:.9}
+.cta-btn-outline{width:100%;padding:11px;background:transparent;border:0.5px solid rgba(255,255,255,0.2);border-radius:12px;font-size:12px;color:rgba(255,255,255,0.55);cursor:pointer;margin-top:8px}
+
+.s-lang{background:#0A1628;flex:1;display:flex;flex-direction:column;padding:0}
+.s-lang-top{padding:20px 18px 12px;background:#0A1628}
+.lang-title{font-size:16px;font-weight:500;color:#fff;margin-bottom:4px}
+.lang-sub{font-size:11px;color:rgba(255,255,255,0.45)}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 18px 16px}
+.lang-opt{background:#132035;border:1.5px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;text-align:left}
+.lang-opt.sel{border-color:#00C2CB;background:#0D2535}
+.lang-name{font-size:13px;font-weight:500;color:#fff}
+.lang-native{font-size:11px;color:rgba(255,255,255,0.45)}
+.lang-btn-wrap{padding:0 18px 16px;margin-top:auto}
+
+.s-notice{background:#0A1628;flex:1;display:flex;flex-direction:column}
+.notice-header{padding:16px 18px 10px}
+.notice-from{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.notice-app-dot{width:28px;height:28px;border-radius:8px;background:#F59E0B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#412402}
+.notice-from-name{font-size:13px;font-weight:500;color:#fff}
+.notice-from-sub{font-size:10px;color:rgba(255,255,255,0.45)}
+.notice-title{font-size:15px;font-weight:500;color:#fff;margin-bottom:4px}
+.notice-sub{font-size:11px;color:rgba(255,255,255,0.5);line-height:1.5}
+.notice-scroll{flex:1;overflow:hidden;padding:0 18px}
+.notice-item{background:#132035;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ni-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ni-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ni-title{font-size:12px;font-weight:500;color:#fff}
+.ni-desc{font-size:10px;color:rgba(255,255,255,0.45);line-height:1.5;padding-left:30px}
+.ni-purpose{display:inline-block;background:rgba(0,194,203,0.15);color:#5DCAA5;border-radius:4px;font-size:9px;padding:1px 6px;margin-top:3px;margin-left:30px}
+.notice-footer{padding:10px 18px 14px;flex-shrink:0}
+.notice-read-btn{width:100%;padding:11px;background:#00C2CB;border:none;border-radius:12px;font-size:13px;font-weight:500;color:#04342C;cursor:pointer}
+.notice-skip{width:100%;padding:8px;background:transparent;border:none;font-size:11px;color:rgba(255,255,255,0.4);cursor:pointer;margin-top:4px}
+
+.s-consent{background:#0A1628;flex:1;display:flex;flex-direction:column}
+.consent-header{padding:16px 18px 10px}
+.consent-title{font-size:15px;font-weight:500;color:#fff;margin-bottom:3px}
+.consent-sub{font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:2px}
+.consent-scroll{flex:1;overflow:hidden;padding:0 18px}
+.consent-item{background:#132035;border-radius:10px;padding:11px 12px;margin-bottom:8px}
+.ci-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ci-left{flex:1}
+.ci-name{font-size:12px;font-weight:500;color:#fff;margin-bottom:2px}
+.ci-purpose{font-size:10px;color:rgba(255,255,255,0.45);line-height:1.4}
+.ci-required{font-size:9px;color:#5DCAA5;margin-top:3px}
+.toggle{width:36px;height:20px;border-radius:10px;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s;margin-top:2px}
+.toggle.on{background:#00C2CB}
+.toggle.off{background:rgba(255,255,255,0.15)}
+.toggle-knob{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;transition:left .2s}
+.toggle.on .toggle-knob{left:18px}
+.toggle.off .toggle-knob{left:2px}
+.consent-footer{padding:10px 18px 14px;flex-shrink:0}
+.consent-summary{background:rgba(0,194,203,0.1);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:10px;color:rgba(255,255,255,0.5);text-align:center}
+.consent-confirm{width:100%;padding:11px;background:#00C2CB;border:none;border-radius:12px;font-size:13px;font-weight:500;color:#04342C;cursor:pointer}
+
+.s-receipt{background:#0A1628;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 18px}
+.receipt-icon{width:56px;height:56px;border-radius:50%;background:rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.receipt-check{width:28px;height:28px}
+.receipt-title{font-size:16px;font-weight:500;color:#fff;margin-bottom:4px;text-align:center}
+.receipt-sub{font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:16px;text-align:center;line-height:1.5}
+.receipt-card{width:100%;background:#132035;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.receipt-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:0.5px solid rgba(255,255,255,0.06)}
+.receipt-row:last-child{border-bottom:none}
+.receipt-key{font-size:10px;color:rgba(255,255,255,0.4)}
+.receipt-val{font-size:10px;color:rgba(255,255,255,0.8);text-align:right;max-width:140px}
+.hmac-block{width:100%;background:#0D2535;border:0.5px solid rgba(0,194,203,0.3);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.hmac-label{font-size:9px;color:#00C2CB;font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.hmac-hash{font-size:9px;color:rgba(0,194,203,0.6);font-family:monospace;word-break:break-all;line-height:1.5}
+.receipt-done{width:100%;padding:11px;background:#00C2CB;border:none;border-radius:12px;font-size:13px;font-weight:500;color:#04342C;cursor:pointer}
+
+.s-settings{background:#0A1628;flex:1;display:flex;flex-direction:column}
+.settings-header{padding:16px 18px 12px;display:flex;align-items:center;gap:10px}
+.back-btn{width:28px;height:28px;border-radius:8px;background:#132035;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.settings-title{font-size:15px;font-weight:500;color:#fff}
+.settings-scroll{flex:1;overflow:hidden;padding:0 18px}
+.settings-section{margin-bottom:12px}
+.settings-section-label{font-size:10px;font-weight:500;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.settings-item{background:#132035;border-radius:10px;padding:11px 12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.si-left{flex:1}
+.si-name{font-size:12px;font-weight:500;color:#fff;margin-bottom:1px}
+.si-desc{font-size:10px;color:rgba(255,255,255,0.4);line-height:1.4}
+.withdraw-all{width:100%;margin:8px 0;padding:10px;background:rgba(239,68,68,0.1);border:0.5px solid rgba(239,68,68,0.3);border-radius:10px;font-size:12px;color:#EF4444;cursor:pointer;text-align:center}
+
+.flow-steps{display:flex;justify-content:center;gap:6px;padding:6px 0;background:#0A1628;flex-shrink:0}
+.fstep{font-size:9px;color:rgba(255,255,255,0.25);display:flex;align-items:center;gap:3px}
+.fstep.done{color:#00C2CB}
+.fstep.cur{color:#fff;font-weight:500}
+.fstep-arrow{color:rgba(255,255,255,0.15);font-size:8px}
+
+.side-panel{width:220px;display:flex;flex-direction:column;gap:12px;padding-top:32px}
+.info-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:12px 14px}
+.info-title{font-size:11px;font-weight:500;margin-bottom:6px;color:var(--color-text-primary)}
+.info-body{font-size:11px;color:var(--color-text-secondary);line-height:1.6}
+.info-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:500;margin-right:4px;margin-bottom:3px}
+.ib-blue{background:var(--color-background-info);color:var(--color-text-info)}
+.ib-green{background:var(--color-background-success);color:var(--color-text-success)}
+.ib-warn{background:var(--color-background-warning);color:var(--color-text-warning)}
+</style>
+
+<h2 style="position:absolute;left:-9999px">NFCS interactive mobile prototype — notice-first consent flow</h2>
+
+<div class="stage">
+
+<div class="phone-wrap">
+  <div class="phone-label" id="screen-label">Screen 1 of 5 — Welcome</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <div class="sig"><div class="sig-bar" style="height:4px"></div><div class="sig-bar" style="height:6px"></div><div class="sig-bar" style="height:8px"></div><div class="sig-bar" style="height:10px"></div></div>
+        <div class="bat"><div class="bat-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="flow-steps" id="fsteps">
+      <span class="fstep cur" id="fs0">Notice</span>
+      <span class="fstep-arrow">›</span>
+      <span class="fstep" id="fs1">Language</span>
+      <span class="fstep-arrow">›</span>
+      <span class="fstep" id="fs2">Read</span>
+      <span class="fstep-arrow">›</span>
+      <span class="fstep" id="fs3">Consent</span>
+      <span class="fstep-arrow">›</span>
+      <span class="fstep" id="fs4">Receipt</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-content" id="sc">
+
+        <!-- SCREEN 0: SPLASH -->
+        <div class="flow show" id="f0">
+          <div class="s-splash">
+            <div class="logo-ring">
+              <div class="logo-inner">
+                <svg class="shield-path" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V6L12 2z" fill="#00C2CB" opacity=".3"/>
+                  <path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V6L12 2z" stroke="#00C2CB" stroke-width="1.5" fill="none"/>
+                  <path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="splash-brand">NFCS</div>
+            <div class="splash-sub">Powered by Notice-First Consent System</div>
+            <div class="splash-app">
+              <div class="app-icon">B</div>
+              <div>
+                <div class="app-info-name">Blinkit</div>
+                <div class="app-info-sub">Quick commerce · Grocery delivery</div>
+              </div>
+            </div>
+            <div class="splash-badge">
+              <div class="splash-badge-title">DPDP Act 2023 — §5 &amp; §6 compliant</div>
+              <div class="splash-badge-text">Before we ask for your permission, we will tell you exactly what data we collect and why. This is required by Indian law.</div>
+            </div>
+            <button class="cta-btn" onclick="goScreen(1)">Continue to notice →</button>
+            <button class="cta-btn-outline" onclick="goScreen(5)">Manage existing consent</button>
+          </div>
+        </div>
+
+        <!-- SCREEN 1: LANGUAGE -->
+        <div class="flow" id="f1">
+          <div class="s-lang">
+            <div class="s-lang-top">
+              <div class="lang-title">Choose your language</div>
+              <div class="lang-sub">We will show the notice in your preferred language</div>
+            </div>
+            <div class="lang-grid">
+              <div class="lang-opt sel" id="l-en" onclick="selLang('en',this)"><div class="lang-name">English</div><div class="lang-native">English</div></div>
+              <div class="lang-opt" id="l-hi" onclick="selLang('hi',this)"><div class="lang-name">Hindi</div><div class="lang-native">हिन्दी</div></div>
+              <div class="lang-opt" id="l-ta" onclick="selLang('ta',this)"><div class="lang-name">Tamil</div><div class="lang-native">தமிழ்</div></div>
+              <div class="lang-opt" id="l-te" onclick="selLang('te',this)"><div class="lang-name">Telugu</div><div class="lang-native">తెలుగు</div></div>
+              <div class="lang-opt" id="l-bn" onclick="selLang('bn',this)"><div class="lang-name">Bengali</div><div class="lang-native">বাংলা</div></div>
+              <div class="lang-opt" id="l-kn" onclick="selLang('kn',this)"><div class="lang-name">Kannada</div><div class="lang-native">ಕನ್ನಡ</div></div>
+            </div>
+            <div class="lang-btn-wrap">
+              <button class="cta-btn" onclick="goScreen(2)">Confirm language →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 2: NOTICE -->
+        <div class="flow" id="f2">
+          <div class="s-notice">
+            <div class="notice-header">
+              <div class="notice-from">
+                <div class="notice-app-dot">B</div>
+                <div>
+                  <div class="notice-from-name">Blinkit</div>
+                  <div class="notice-from-sub">Data Fiduciary · DPDP §5 Notice</div>
+                </div>
+              </div>
+              <div class="notice-title" id="notice-title">What data we collect from you</div>
+              <div class="notice-sub" id="notice-sub">Blinkit needs the following information to provide you grocery delivery services. Read carefully before giving consent.</div>
+            </div>
+            <div class="notice-scroll" id="notice-list">
+              <div class="notice-item">
+                <div class="ni-header"><div class="ni-icon" style="background:rgba(59,130,246,0.2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="#60a5fa" stroke-width="2"/></svg></div><div class="ni-title">Name &amp; Phone number</div></div>
+                <div class="ni-desc">Your full name and mobile number for delivery coordination and account creation.</div>
+                <div class="ni-purpose">Purpose: Delivery + account · Kept: 3 years</div>
+              </div>
+              <div class="notice-item">
+                <div class="ni-header"><div class="ni-icon" style="background:rgba(16,185,129,0.2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="#34d399" stroke-width="2"/><circle cx="12" cy="9" r="2.5" stroke="#34d399" stroke-width="1.5"/></svg></div><div class="ni-title">Delivery address &amp; Location</div></div>
+                <div class="ni-desc">Your home/work address and real-time location to find the nearest dark store.</div>
+                <div class="ni-purpose">Purpose: Order delivery · Kept: 1 year</div>
+              </div>
+              <div class="notice-item">
+                <div class="ni-header"><div class="ni-icon" style="background:rgba(245,158,11,0.2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="#fbbf24" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg></div><div class="ni-title">Date of birth</div></div>
+                <div class="ni-desc">To verify your age for alcohol and tobacco product delivery.</div>
+                <div class="ni-purpose">Purpose: Age verification · Kept: Account duration</div>
+              </div>
+              <div class="notice-item">
+                <div class="ni-header"><div class="ni-icon" style="background:rgba(139,92,246,0.2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="#a78bfa" stroke-width="2"/><path d="M22 6l-10 7L2 6" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></svg></div><div class="ni-title">Email address</div></div>
+                <div class="ni-desc">For order confirmations, invoices, and account notifications.</div>
+                <div class="ni-purpose">Purpose: Transactional emails · Kept: 3 years</div>
+              </div>
+              <div class="notice-item">
+                <div class="ni-header"><div class="ni-icon" style="background:rgba(239,68,68,0.2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M20 12V22H4V12" stroke="#f87171" stroke-width="2" stroke-linecap="round"/><path d="M22 7H2v5h20V7z" stroke="#f87171" stroke-width="2" stroke-linecap="round"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" stroke="#f87171" stroke-width="2" stroke-linecap="round"/></svg></div><div class="ni-title">Order history &amp; preferences</div></div>
+                <div class="ni-desc">Items you buy and browse, to improve product recommendations.</div>
+                <div class="ni-purpose">Purpose: Personalisation · Kept: 2 years</div>
+              </div>
+            </div>
+            <div class="notice-footer">
+              <button class="notice-read-btn" onclick="goScreen(3)">I have read this notice →</button>
+              <button class="notice-skip" onclick="goScreen(3)">Skip reading, proceed to consent</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 3: CONSENT TOGGLES -->
+        <div class="flow" id="f3">
+          <div class="s-consent">
+            <div class="consent-header">
+              <div class="consent-title">Your consent choices</div>
+              <div class="consent-sub">Toggle each purpose separately. You control what you agree to.</div>
+            </div>
+            <div class="consent-scroll">
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Name &amp; Phone</div><div class="ci-purpose">Account creation and delivery coordination</div><div class="ci-required">Essential — required to use Blinkit</div></div>
+                  <div class="toggle on" id="t0" onclick="tap(0)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Location &amp; Address</div><div class="ci-purpose">Finding nearby stores and delivering your order</div><div class="ci-required">Essential — required to use Blinkit</div></div>
+                  <div class="toggle on" id="t1" onclick="tap(1)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Date of birth</div><div class="ci-purpose">Age verification for restricted products</div></div>
+                  <div class="toggle on" id="t2" onclick="tap(2)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Email address</div><div class="ci-purpose">Order confirmations and invoices</div></div>
+                  <div class="toggle on" id="t3" onclick="tap(3)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Order history</div><div class="ci-purpose">Personalisation and product recommendations</div></div>
+                  <div class="toggle on" id="t4" onclick="tap(4)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Marketing communications</div><div class="ci-purpose">Offers, promotions, and new product alerts</div></div>
+                  <div class="toggle off" id="t5" onclick="tap(5)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+              <div class="consent-item">
+                <div class="ci-row">
+                  <div class="ci-left"><div class="ci-name">Data sharing with ad partners</div><div class="ci-purpose">Targeted advertising on third-party platforms</div></div>
+                  <div class="toggle off" id="t6" onclick="tap(6)"><div class="toggle-knob"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="consent-footer">
+              <div class="consent-summary" id="consent-summary">5 of 7 purposes consented · 2 declined</div>
+              <button class="consent-confirm" onclick="goScreen(4)">Confirm my choices →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 4: RECEIPT -->
+        <div class="flow" id="f4">
+          <div class="s-receipt">
+            <div class="receipt-icon">
+              <svg class="receipt-check" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="#10B981" stroke-width="1.5"/>
+                <path d="M8 12l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="receipt-title">Consent recorded</div>
+            <div class="receipt-sub">Your choices have been saved and sealed. Blinkit cannot change this record.</div>
+            <div class="receipt-card" id="receipt-card">
+              <div class="receipt-row"><span class="receipt-key">Notice version</span><span class="receipt-val">v2.1.0 · Apr 2025</span></div>
+              <div class="receipt-row"><span class="receipt-key">Language</span><span class="receipt-val" id="r-lang">English</span></div>
+              <div class="receipt-row"><span class="receipt-key">Notice shown at</span><span class="receipt-val">09:14:32 IST</span></div>
+              <div class="receipt-row"><span class="receipt-key">Consent given at</span><span class="receipt-val">09:14:55 IST</span></div>
+              <div class="receipt-row"><span class="receipt-key">Name &amp; Phone</span><span class="receipt-val" style="color:#5DCAA5">Consented</span></div>
+              <div class="receipt-row"><span class="receipt-key">Location</span><span class="receipt-val" style="color:#5DCAA5">Consented</span></div>
+              <div class="receipt-row"><span class="receipt-key">Marketing</span><span class="receipt-val" id="r-mkt" style="color:#f87171">Declined</span></div>
+              <div class="receipt-row"><span class="receipt-key">Ad sharing</span><span class="receipt-val" id="r-ads" style="color:#f87171">Declined</span></div>
+            </div>
+            <div class="hmac-block">
+              <div class="hmac-label">HMAC-SHA256 seal — tamper-proof</div>
+              <div class="hmac-hash">a3f8c2d1b9e47f2c8a1d3e6b9f4c2a8d1e3f7b9c4a2d8f1e3c7b4a9d2f8e1c3</div>
+            </div>
+            <button class="receipt-done" onclick="goScreen(5)">Go to my privacy settings →</button>
+          </div>
+        </div>
+
+        <!-- SCREEN 5: SETTINGS / WITHDRAWAL -->
+        <div class="flow" id="f5">
+          <div class="s-settings">
+            <div class="settings-header">
+              <div class="back-btn" onclick="goScreen(4)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12l7-7M5 12l7 7" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="settings-title">My data &amp; privacy</div>
+            </div>
+            <div class="settings-scroll">
+              <div class="settings-section">
+                <div class="settings-section-label">Essential — cannot be withdrawn</div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Name &amp; Phone</div><div class="si-desc">Required for delivery · Cannot disable</div></div><div class="toggle on" style="opacity:.4"><div class="toggle-knob"></div></div></div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Location &amp; Address</div><div class="si-desc">Required for delivery · Cannot disable</div></div><div class="toggle on" style="opacity:.4"><div class="toggle-knob"></div></div></div>
+              </div>
+              <div class="settings-section">
+                <div class="settings-section-label">Optional — tap to change anytime</div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Date of birth</div><div class="si-desc">Age verification for restricted items</div></div><div class="toggle on" id="s2" onclick="stap(2)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Email address</div><div class="si-desc">Order confirmations and receipts</div></div><div class="toggle on" id="s3" onclick="stap(3)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Order history</div><div class="si-desc">Personalised product recommendations</div></div><div class="toggle on" id="s4" onclick="stap(4)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Marketing communications</div><div class="si-desc">Offers and promotional messages</div></div><div class="toggle off" id="s5" onclick="stap(5)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Data sharing with ad partners</div><div class="si-desc">Third-party targeted advertising</div></div><div class="toggle off" id="s6" onclick="stap(6)"><div class="toggle-knob"></div></div></div>
+              </div>
+              <div class="settings-section">
+                <div class="settings-section-label">Your record</div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">View consent receipt</div><div class="si-desc">HMAC-sealed · 09:14:32 IST today</div></div><div style="font-size:10px;color:rgba(255,255,255,0.3)">›</div></div>
+                <div class="settings-item"><div class="si-left"><div class="si-name">Consent language</div><div class="si-desc" id="s-lang-shown">English</div></div><div style="font-size:10px;color:rgba(255,255,255,0.3)">›</div></div>
+              </div>
+              <div class="withdraw-all">Withdraw all optional consent</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="nav-dots" id="ndots"></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button onclick="prev()" style="padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:8px;font-size:11px;background:transparent;color:var(--color-text-secondary);cursor:pointer">← Prev</button>
+    <button onclick="next()" style="padding:6px 14px;border:0.5px solid var(--color-border-info);border-radius:8px;font-size:11px;background:var(--color-background-info);color:var(--color-text-info);cursor:pointer">Next →</button>
+  </div>
+</div>
+
+<div class="side-panel">
+  <div class="info-card">
+    <div class="info-title">What you're seeing</div>
+    <div class="info-body" id="screen-info">The splash screen — user sees Blinkit wants to collect data. NFCS branding shows this is DPDP-compliant. Before anything else, the law requires this notice step.</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">DPDP law satisfied</div>
+    <div class="info-body" id="law-info"><span class="info-badge ib-blue">§5</span> Notice must be given before consent is sought.</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">All 5 screens</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.8">
+      <span style="color:var(--color-text-info)" id="nav0">● Welcome</span><br>
+      <span id="nav1">● Language select</span><br>
+      <span id="nav2">● Notice (§5)</span><br>
+      <span id="nav3">● Consent toggles (§6)</span><br>
+      <span id="nav4">● HMAC receipt (§8)</span><br>
+      <span id="nav5">● Withdraw settings (§6.3)</span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let cur = 0;
+const total = 6;
+const labels = ['Screen 1 of 6 — Welcome','Screen 2 of 6 — Language','Screen 3 of 6 — Notice (§5)','Screen 4 of 6 — Consent toggles (§6)','Screen 5 of 6 — HMAC receipt (§8)','Screen 6 of 6 — Withdraw settings (§6.3)'];
+const infos = [
+  'The splash screen — user sees Blinkit wants to collect data. NFCS branding shows this is DPDP-compliant. Before anything else, the law requires this notice step.',
+  'User picks their language. Notice will appear in that language. 85% of Indian internet users prefer their native language over English.',
+  'The §5 notice — all data types listed with purpose and retention period. User can read in full or skip to consent. Either way, the notice is delivered and logged.',
+  'Separate toggles for each purpose — not one "Accept All". User can say yes to delivery but no to marketing. This is §6(2) specificity. Try tapping the toggles!',
+  'The HMAC-sealed receipt. Tamper-proof. Timestamp. Every choice recorded. This is Blinkit\'s legal defence document. Nobody can alter it.',
+  'The withdrawal panel. §6(3) says withdrawing must be as easy as giving. One tap to change any toggle. Withdrawal logged with same HMAC integrity.'
+];
+const laws = [
+  '<span class="info-badge ib-blue">§5</span> Notice must be given before consent is sought.',
+  '<span class="info-badge ib-blue">§5</span> Notice must be in an accessible form — including the user\'s language.',
+  '<span class="info-badge ib-blue">§5</span> Notice must state purpose, data types, and retention period before asking for consent.',
+  '<span class="info-badge ib-green">§6(2)</span> Consent must be specific to each purpose — not bundled.',
+  '<span class="info-badge ib-warn">§8</span> Data Fiduciary must demonstrate compliance. HMAC log is the evidence.',
+  '<span class="info-badge ib-green">§6(3)</span> User can withdraw consent as easily as they gave it — at any time.'
+];
+
+const ndots = document.getElementById('ndots');
+for(let i=0;i<total;i++){const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.onclick=()=>goScreen(i);ndots.appendChild(d);}
+
+function goScreen(n){
+  document.querySelectorAll('.flow').forEach((f,i)=>f.classList.toggle('show',i===n));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  ['fs0','fs1','fs2','fs3','fs4'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.classList.remove('done','cur');
+    if(i<n-1)el.classList.add('done');
+    if(i===n-1||i===n)el.classList.add('cur');
+  });
+  document.getElementById('screen-label').textContent=labels[n];
+  document.getElementById('screen-info').textContent=infos[n];
+  document.getElementById('law-info').innerHTML=laws[n];
+  for(let i=0;i<6;i++){
+    const el=document.getElementById('nav'+i);
+    if(el){el.style.color=i===n?'var(--color-text-info)':'var(--color-text-secondary)';}
+  }
+  cur=n;
+}
+
+function next(){if(cur<total-1)goScreen(cur+1)}
+function prev(){if(cur>0)goScreen(cur-1)}
+
+const toggleState=[true,true,true,true,true,false,false];
+function tap(i){
+  toggleState[i]=!toggleState[i];
+  const t=document.getElementById('t'+i);
+  t.classList.toggle('on',toggleState[i]);
+  t.classList.toggle('off',!toggleState[i]);
+  const on=toggleState.filter(Boolean).length;
+  const off=7-on;
+  document.getElementById('consent-summary').textContent=on+' of 7 purposes consented · '+off+' declined';
+  if(i===5){document.getElementById('r-mkt').textContent=toggleState[5]?'Consented':'Declined';document.getElementById('r-mkt').style.color=toggleState[5]?'#5DCAA5':'#f87171';}
+  if(i===6){document.getElementById('r-ads').textContent=toggleState[6]?'Consented':'Declined';document.getElementById('r-ads').style.color=toggleState[6]?'#5DCAA5':'#f87171';}
+}
+
+function stap(i){
+  toggleState[i]=!toggleState[i];
+  const t=document.getElementById('s'+i);
+  t.classList.toggle('on',toggleState[i]);
+  t.classList.toggle('off',!toggleState[i]);
+}
+
+let selLangName='English';
+function selLang(code,el){
+  document.querySelectorAll('.lang-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  const names={en:'English',hi:'Hindi',ta:'Tamil',te:'Telugu',bn:'Bengali',kn:'Kannada'};
+  selLangName=names[code];
+  document.getElementById('r-lang').textContent=selLangName;
+  document.getElementById('s-lang-shown').textContent=selLangName;
+}
+</script>
